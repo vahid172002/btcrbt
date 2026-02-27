@@ -103,13 +103,21 @@ class CryptoPriceAlertBot:
 
                 if change_percent >= self.config.sudden_change_threshold_percent:
                     message = self.format_alert_message(coin, previous_price, current_price)
-                    self.send_telegram_message(message)
-                    logging.info(
-                        "Alert sent for %s (%s): %.2f%%",
-                        coin["name"],
-                        coin["symbol"].upper(),
-                        change_percent,
-                    )
+                    try:
+                        self.send_telegram_message(message)
+                        logging.info(
+                            "Alert sent for %s (%s): %.2f%%",
+                            coin["name"],
+                            coin["symbol"].upper(),
+                            change_percent,
+                        )
+                    except requests.RequestException as exc:
+                        logging.error(
+                            "Failed to send alert for %s (%s): %s",
+                            coin["name"],
+                            coin["symbol"].upper(),
+                            exc,
+                        )
 
             self.last_prices[coin_id] = current_price
 
